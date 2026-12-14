@@ -143,6 +143,26 @@
             <artifactId>junit-jupiter-params</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.evosuite</groupId>
+            <artifactId>evosuite-standalone-runtime</artifactId>
+            <version>1.0.6</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Randoop per la generazione automatica dei test -->
+        <dependency>
+            <groupId>org.randoop</groupId>
+            <artifactId>randoop-all</artifactId>
+            <version>4.3.4</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -207,16 +227,33 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-source-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>attach-sources</id>
-                        <goals>
-                            <!-- avoid warning about recursion -->
-                            <goal>jar-no-fork</goal>
-                        </goals>
-                    </execution>
-                </executions>
+                <artifactId>maven-surefire-report-plugin</artifactId>
+                <configuration>
+                    <reportsDirectories>
+                        <file>${project.build.directory}/test-reports</file>
+                    </reportsDirectories>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.0.0</version> <!-- o superiore -->
+                <configuration>
+                    <!-- FONDAMENTALE: @{argLine} permette a JaCoCo di iniettare il suo agente senza perdere gli altri parametri -->
+                    <argLine>@{argLine} -Xmx2048m -Djava.awt.headless=true</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.evosuite.plugins</groupId>
+                <artifactId>evosuite-maven-plugin</artifactId>
+                <version>1.0.6</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <reportsDirectory>${project.build.directory}/test-reports</reportsDirectory>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -229,6 +266,407 @@
                     </execution>
                 </executions>
             </plugin>
+
+            <plugin>
+                <groupId>org.apache.storm</groupId>
+                <artifactId>storm-maven-plugins</artifactId>
+                <version>${project.version}</version>
+                <executions>
+                    <execution>
+                        <id>version-info</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>version-info</goal>
+                        </goals>
+                        <configuration>
+                            <source>
+                                <directory>${basedir}/src/</directory>
+                                <includes>
+                                    <include>java/**/*.java</include>
+                                </includes>
+                            </source>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <overWriteReleases>false</overWriteReleases>
+                            <overWriteSnapshots>false</overWriteSnapshots>
+                            <overWriteIfNewer>true</overWriteIfNewer>
+                            <includeScope>runtime</includeScope>
+                        </configuration>
+                    </execution>
+                    <!-- multi-lang resources -->
+                    <execution>
+                        <id>unpack</id>
+                        <phase>process-test-resources</phase>
+                        <goals>
+                            <goal>unpack</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.apache.storm</groupId>
+                                    <artifactId>multilang-ruby</artifactId>
+                                    <version>${project.version}</version>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>org.apache.storm</groupId>
+                                    <artifactId>multilang-python</artifactId>
+                                    <version>${project.version}</version>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>org.apache.storm</groupId>
+                                    <artifactId>multilang-javascript</artifactId>
+                                    <version>${project.version}</version>
+                                </artifactItem>
+                            </artifactItems>
+                            <outputDirectory>${project.build.directory}/test-classes</outputDirectory>
+                        </configuration>
+                    </execution>
+
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals>
+                            <!-- avoid warning about recursion -->
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.14</version>
+                <executions>
+                    <!-- 1. Prepara l'agente impostando l'argLine per Surefire -->
+                    <execution>
+                        <id>default-prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <!-- 2. Genera il report HTML -->
+                    <execution>
+                        <id>default-report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>coverage</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <version>0.8.14</version>
+                        <executions>
+                            <execution>
+                                <id>prepare-agent</id>
+                                <goals>
+                                    <goal>prepare-agent</goal>
+                                </goals>
+                                <configuration>
+                                    <append>true</append>
+                                    <excludes>
+                                        <exclude>org/apache/storm/metric/api/IMetricsConsumer$DataPointFieldAccess</exclude>
+                                        <exclude>org/apache/storm/metric/api/IMetricsConsumer$TaskInfoFieldAccess</exclude>
+                                        <exclude>org/apache/storm/testing/TestSerObjectFieldAccess</exclude>
+                                    </excludes>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>report</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>report</goal>
+                                </goals>
+                                <configuration>
+                                    <excludes>
+                                        <exclude>org/apache/storm/generated/*</exclude> <!--Thrift generated code-->
+                                    </excludes>
+                                    <includes>
+                                        <include>org/apache/storm/**</include>
+                                        <include>backtype/**</include>
+                                        <include>storm/**</include>
+                                        <include>backtype/*/*/*/*</include>
+                                        <include>backtype/*/*/*</include>
+                                        <include>backtype/*/*</include>
+                                        <include>backtype/*</include>
+                                        <include>zilch/*</include>
+                                        <include>storm/*/*/*/*</include>
+                                        <include>storm/*/*/*</include>
+                                        <include>storm/*/*</include>
+                                        <include>storm/*</include>
+                                    </includes>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>generate-randoop-tests</id>
+
+            <!-- Randoop sul classpath del progetto (scope test): serve a <classpath/> di exec:exec -->
+            <dependencies>
+                <dependency>
+                    <groupId>org.randoop</groupId>
+                    <artifactId>randoop-all</artifactId>
+                    <version>4.3.4</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            <execution>
+                                <id>run-randoop</id>
+                                <phase>test-compile</phase>
+                                <goals>
+                                    <!-- exec (non java): avvia una JVM separata con -classpath reale -->
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>java</executable>
+                                    <classpathScope>test</classpathScope>
+                                    <arguments>
+                                        <argument>-classpath</argument>
+                                        <!-- classpath di progetto: target/classes, target/test-classes, dipendenze -->
+                                        <classpath/>
+                                        <argument>randoop.main.Main</argument>
+                                        <argument>gentests</argument>
+                                        <argument>--testclass=org.apache.storm.utils.Monitor</argument>
+                                        <argument>--testclass=org.apache.storm.utils.staticmocking.RandoopMonitorHelper</argument>
+                                        <!-- Radice dei sorgenti di test di storm-core (test/jvm): Randoop crea da solo le sottocartelle del package -->
+                                        <argument>--junit-output-dir=test/jvm</argument>
+                                        <!-- -> test/jvm/org/apache/storm/utils/staticmocking/randoop/ -->
+                                        <argument>--junit-package-name=org.apache.storm.utils.staticmocking.randoop.c4</argument>
+                                        <argument>--only-test-public-members=true</argument>
+                                        <argument>--omit-methods=.*MetricsState.*</argument>
+                                        <argument>--omit-methods=.*Poller.*</argument>
+                                        <!-- Per la riproducibilita' del report -->
+                                        <argument>--time-limit=120</argument>
+                                        <argument>--randomseed=12345</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>native</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>sh</executable>
+                                    <arguments>
+                                        <argument>-c</argument>
+                                        <argument>mkdir -p ${project.build.directory}/; cp -rfv ${basedir}/src/native/ ${project.build.directory}/</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>compile</id>
+                                <phase>compile</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>sh</executable>
+                                    <arguments>
+                                        <argument>compile-worker-launcher.sh</argument>
+                                    </arguments>
+                                    <workingDirectory>${worker-launcher.build.dir}</workingDirectory>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>test</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>make</executable>
+                                    <arguments>
+                                        <argument>check</argument>
+                                    </arguments>
+                                    <workingDirectory>${worker-launcher.build.dir}</workingDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>copy-build-scripts</id>
+                                <phase>process-resources</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <resources>
+                                        <resource>
+                                            <directory>src/resources</directory>
+                                            <includes>
+                                                <include>compile-worker-launcher.sh</include>
+                                            </includes>
+                                            <filtering>true</filtering>
+                                        </resource>
+                                    </resources>
+                                    <outputDirectory>${worker-launcher.build.dir}</outputDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+        </profile>
+
+        <profile>
+            <id>pitest</id>
+            <properties>
+                <jacoco.skip>true</jacoco.skip> <!-- Disabilita JaCoCo quando il profilo è attivo -->
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-maven</artifactId>
+                        <version>1.25.8</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.pitest</groupId>
+                                <artifactId>pitest-junit5-plugin</artifactId>
+                                <version>1.2.3</version>
+                            </dependency>
+                        </dependencies>
+                        <configuration>
+                            <targetClasses>
+                                <param>org.apache.storm.utils.Monitor</param>
+                            </targetClasses>
+                            <targetTests>
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.guided.MonitorLLMGuidedP1FinalTest</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.fewshot.MonitorLLMFewShotP1FinalTest</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.zero.MonitorLLMZeroShotP1FinalTest</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.zero.MonitorLLMZeroShotP2FinalTest</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.MonitorMTTest</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.MonitorBBTest</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.MonitorWBTest</param>-->
+
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c1.zero.MonitorLLMC1ZeroShotP2Test</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c2.zero.MonitorLLMC2ZeroShotP2Test</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c3.zero.MonitorLLMC3ZeroShotP2Test</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c4.zero.MonitorLLMC4ZeroShotP2Test</param>-->
+
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c1.guided.MonitorLLMC1GuidedP1Test</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c2.guided.MonitorLLMC2GuidedP1Test</param>-->
+                                <!--                                <param>org.apache.storm.utils.staticmocking.llm.c3.guided.MonitorLLMC3GuidedP1Test</param>-->
+                                <param>org.apache.storm.utils.staticmocking.llm.c4.guided.MonitorLLMC4GuidedP1Test</param>
+                            </targetTests>
+                            <!--                            <targetTests>-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c0.RegressionTest0</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c0.RegressionTest1</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c0.RegressionTest2</param>&ndash;&gt;-->
+
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest0</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest1</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest2</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest3</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest4</param>&ndash;&gt;-->
+
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest0</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest1</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest2</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest3</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest4</param>&ndash;&gt;-->
+
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest0</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest1</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest2</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest3</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest4</param>&ndash;&gt;-->
+
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest0</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest1</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest2</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest3</param>&ndash;&gt;-->
+                            <!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest4</param>&ndash;&gt;-->
+                            <!--                            </targetTests>-->
+
+                            <jvmArgs>
+                                <param>-XX:+EnableDynamicAgentLoading</param>
+                            </jvmArgs>
+                            <!-- PULISCE I GRUPPI ETEROGENEI CHE MANDANO IN CRASH JUNIT 5 -->
+                            <excludedGroups>
+                                <param>IntegrationTest</param>
+                                <param>PerformanceTest</param>
+                            </excludedGroups>
+
+                            <fullMutationMatrix>true</fullMutationMatrix>
+                            <exportLineCoverage>true</exportLineCoverage>
+
+                            <outputFormats>
+                                <outputFormat>HTML</outputFormat>
+                                <outputFormat>XML</outputFormat>
+                            </outputFormats>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

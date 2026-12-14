@@ -40,7 +40,7 @@ public class EvenScheduler implements IScheduler {
 
     @VisibleForTesting
     public static List<WorkerSlot> sortSlots(List<WorkerSlot> availableSlots) {
-        //For example, we have a three nodes(supervisor1, supervisor2, supervisor3) cluster:
+        //For example, we have three nodes(supervisor1, supervisor2, supervisor3) cluster:
         //slots before sort:
         //supervisor1:6700, supervisor1:6701,
         //supervisor2:6700, supervisor2:6701, supervisor2:6702,
