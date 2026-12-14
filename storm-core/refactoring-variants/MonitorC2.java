@@ -98,11 +98,7 @@ public class MonitorC2 {
         } while (true);
     }
 
-    public void metrics(
-            Nimbus.Iface client,
-            long now,
-            MetricsState state
-    ) throws Exception {
+    public void metrics(Nimbus.Iface client, long now, MetricsState state) throws Exception {
 
         TopologyInfo info = getTopologyInfo(client, topology);
         MetricsSnapshot snapshot = collectMetrics(info);
@@ -110,16 +106,12 @@ public class MonitorC2 {
         validateSnapshot(client, snapshot);
 
         long timeDelta = now - state.getLastTime();
-        long stattedDelta =
-                snapshot.getTotalStatted() - state.getLastStatted();
+        long stattedDelta = snapshot.getTotalStatted() - state.getLastStatted();
 
         state.setLastTime(now);
         state.setLastStatted(snapshot.getTotalStatted());
 
-        double throughput = calculateThroughput(
-                stattedDelta,
-                timeDelta
-        );
+        double throughput = calculateThroughput(stattedDelta, timeDelta);
 
         printMetrics(
                 snapshot.getComponentParallelism(),
@@ -175,10 +167,7 @@ public class MonitorC2 {
         return snapshot;
     }
 
-    private void collectExecutorMetrics(
-            ExecutorSummary executor,
-            MetricsSnapshot snapshot
-    ) {
+    private void collectExecutorMetrics(ExecutorSummary executor, MetricsSnapshot snapshot) {
         if (!component.equals(executor.get_component_id())) {
             return;
         }
@@ -217,9 +206,7 @@ public class MonitorC2 {
         return allTimeStatistics.get(this.stream);
     }
 
-    private Map<String, Map<String, Long>> getSelectedStatistics(
-            ExecutorStats stats
-    ) {
+    private Map<String, Map<String, Long>> getSelectedStatistics(ExecutorStats stats) {
         if (WATCH_EMITTED.equals(watch)) {
             return stats.get_emitted();
         }
@@ -227,10 +214,7 @@ public class MonitorC2 {
         return stats.get_transferred();
     }
 
-    private void validateSnapshot(
-            Nimbus.Iface client,
-            MetricsSnapshot snapshot
-    ) throws Exception {
+    private void validateSnapshot(Nimbus.Iface client, MetricsSnapshot snapshot) throws Exception {
 
         if (snapshot.getComponentParallelism() <= 0) {
             printAvailableComponents(client);
@@ -258,12 +242,7 @@ public class MonitorC2 {
         return (double) stattedDelta / (double) timeDelta;
     }
 
-    private void printMetrics(
-            int componentParallelism,
-            long timeDelta,
-            long stattedDelta,
-            double throughput
-    ) {
+    private void printMetrics(int componentParallelism, long timeDelta, long stattedDelta, double throughput) {
         System.out.println(
                 topology + "\t"
                         + component + "\t"

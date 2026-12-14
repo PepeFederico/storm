@@ -14,14 +14,12 @@ package org.apache.storm.utils;
 
 import java.util.HashSet;
 import java.util.Map;
-import org.apache.storm.generated.ClusterSummary;
 import org.apache.storm.generated.ExecutorStats;
 import org.apache.storm.generated.ExecutorSummary;
 import org.apache.storm.generated.GetInfoOptions;
 import org.apache.storm.generated.Nimbus;
 import org.apache.storm.generated.NumErrorsChoice;
 import org.apache.storm.generated.TopologyInfo;
-import org.apache.storm.generated.TopologySummary;
 
 public class Monitor {
     private static final String WATCH_TRANSFERRED = "transferred";
@@ -137,12 +135,12 @@ public class Monitor {
         state.setLastStatted(totalStatted);
         double throughput = (stattedDelta == 0 || timeDelta == 0) ? 0.0 : ((double) stattedDelta / (double) timeDelta);
         System.out.println(topology + "\t"
-                    + component + "\t"
-                    + componentParallelism + "\t"
-                    + stream + "\t"
-                    + timeDelta + "\t"
-                    + stattedDelta + "\t"
-                    + throughput);
+                + component + "\t"
+                + componentParallelism + "\t"
+                + stream + "\t"
+                + timeDelta + "\t"
+                + stattedDelta + "\t"
+                + throughput);
     }
 
     public void setInterval(int interval) {
@@ -229,3 +227,4 @@ public class Monitor {
         }
     }
 }
+

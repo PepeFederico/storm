@@ -613,7 +613,7 @@
                                         <!-- Radice dei sorgenti di test di storm-core (test/jvm): Randoop crea da solo le sottocartelle del package -->
                                         <argument>--junit-output-dir=test/jvm</argument>
                                         <!-- -> test/jvm/org/apache/storm/utils/staticmocking/randoop/ -->
-                                        <argument>--junit-package-name=org.apache.storm.utils.staticmocking.randoop</argument>
+                                        <argument>--junit-package-name=org.apache.storm.utils.staticmocking.randoop.c4</argument>
                                         <argument>--only-test-public-members=true</argument>
                                         <argument>--omit-methods=.*MetricsState.*</argument>
                                         <argument>--omit-methods=.*Poller.*</argument>
@@ -735,18 +735,52 @@
                                 <param>org.apache.storm.utils.Monitor</param>
                             </targetClasses>
                             <targetTests>
-                                <param>org.apache.storm.utils.staticmocking.llm.guided.MonitorLLMGuidedP1FinalTest</param>
-<!--                                <param>org.apache.storm.utils.staticmocking.llm.fewshot.MonitorLLMFewShotP1FinalTest</param>-->
-<!--                                <param>org.apache.storm.utils.staticmocking.llm.zero.MonitorLLMZeroShotP1FinalTest</param>-->
-<!--                                <param>org.apache.storm.utils.staticmocking.llm.zero.MonitorLLMZeroShotP2FinalTest</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.guided.MonitorLLMGuidedP1FinalTest</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.fewshot.MonitorLLMFewShotP1FinalTest</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.zero.MonitorLLMZeroShotP1FinalTest</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c0.zero.MonitorLLMZeroShotP2FinalTest</param>-->
 <!--                                <param>org.apache.storm.utils.staticmocking.MonitorMTTest</param>-->
 <!--                                <param>org.apache.storm.utils.staticmocking.MonitorBBTest</param>-->
 <!--                                <param>org.apache.storm.utils.staticmocking.MonitorWBTest</param>-->
+
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c1.zero.MonitorLLMC1ZeroShotP2Test</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c2.zero.MonitorLLMC2ZeroShotP2Test</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c3.zero.MonitorLLMC3ZeroShotP2Test</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c4.zero.MonitorLLMC4ZeroShotP2Test</param>-->
+
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c1.guided.MonitorLLMC1GuidedP1Test</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c2.guided.MonitorLLMC2GuidedP1Test</param>-->
+<!--                                <param>org.apache.storm.utils.staticmocking.llm.c3.guided.MonitorLLMC3GuidedP1Test</param>-->
+                                <param>org.apache.storm.utils.staticmocking.llm.c4.guided.MonitorLLMC4GuidedP1Test</param>
                             </targetTests>
 <!--                            <targetTests>-->
-<!--                                <param>org.apache.storm.utils.staticmocking.randoop.RegressionTest0</param>-->
-<!--                                <param>org.apache.storm.utils.staticmocking.randoop.RegressionTest1</param>-->
-<!--                                <param>org.apache.storm.utils.staticmocking.randoop.RegressionTest2</param>-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c0.RegressionTest0</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c0.RegressionTest1</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c0.RegressionTest2</param>&ndash;&gt;-->
+
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest0</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest1</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest2</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest3</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c1.RegressionTest4</param>&ndash;&gt;-->
+
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest0</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest1</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest2</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest3</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c2.RegressionTest4</param>&ndash;&gt;-->
+
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest0</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest1</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest2</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest3</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c3.RegressionTest4</param>&ndash;&gt;-->
+
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest0</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest1</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest2</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest3</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <param>org.apache.storm.utils.staticmocking.randoop.c4.RegressionTest4</param>&ndash;&gt;-->
 <!--                            </targetTests>-->
 
                             <jvmArgs>

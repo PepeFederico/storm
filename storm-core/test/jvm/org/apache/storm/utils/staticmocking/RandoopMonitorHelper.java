@@ -17,7 +17,6 @@ import org.mockito.Mockito;
  * produttori di oggetti (Monitor e Nimbus.Iface) per costruire le sequenze.
  * Ogni factory restituisce uno "scenario" di Nimbus con dati coerenti, cosi'
  * Randoop non deve indovinare strutture Thrift valide.
- *
  * Nessuno scenario raggiunge il ciclo di polling di Monitor.metrics(client):
  * il percorso con metriche complete e' lasciato alle suite manuali (BB, WB).
  * Una versione precedente lo raggiungeva interrompendo il thread dal mock, ma lo
