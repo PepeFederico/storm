@@ -71,7 +71,7 @@
             <version>${rocksdb-jni-version}</version>
         </dependency>
 
-        <!-- jline is included to make the zk shell work through the cli for debugging -->
+        <!-- jline is included to make the zk she'll work through the cli for debugging -->
         <dependency>
             <groupId>jline</groupId>
             <artifactId>jline</artifactId>
@@ -194,10 +194,11 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.0.0</version>
                 <configuration>
                     <reuseForks>false</reuseForks>
                     <forkCount>1</forkCount>
-                    <argLine>${storm-server.test.introspection.argLine} -Xmx3g -XX:+HeapDumpOnOutOfMemoryError</argLine>
+                    <argLine>@{argLine} ${storm-server.test.introspection.argLine} -Xmx3g -XX:+HeapDumpOnOutOfMemoryError -Djava.awt.headless=true</argLine>
                 </configuration>
             </plugin>
             <plugin>
@@ -226,34 +227,9 @@
                 <artifactId>maven-pmd-plugin</artifactId>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-report-plugin</artifactId>
-                <configuration>
-                    <reportsDirectories>
-                        <file>${project.build.directory}/test-reports</file>
-                    </reportsDirectories>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.0.0</version> <!-- o superiore -->
-                <configuration>
-                    <!-- FONDAMENTALE: @{argLine} permette a JaCoCo di iniettare il suo agente senza perdere gli altri parametri -->
-                    <argLine>@{argLine} -Xmx2048m -Djava.awt.headless=true</argLine>
-                </configuration>
-            </plugin>
-            <plugin>
                 <groupId>org.evosuite.plugins</groupId>
                 <artifactId>evosuite-maven-plugin</artifactId>
                 <version>1.0.6</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-failsafe-plugin</artifactId>
-                <configuration>
-                    <reportsDirectory>${project.build.directory}/test-reports</reportsDirectory>
-                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
