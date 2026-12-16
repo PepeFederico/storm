@@ -36,7 +36,15 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-SCH-01: topologies null")
     void testScheduleWithNullTopologies() {
+        Topologies topologies           = mock(Topologies.class);
+        TopologyDetails topology        = createTopologyWithDag("topo-1", 1, 1, true,true);
+
+        when(topologies.getTopologies()).thenReturn(List.of(topology));
+        when(topologies.getById("topo-1")).thenReturn(topology);
+        when(cluster.needsSchedulingTopologies()).thenReturn(List.of(topology));
+
         assertDoesNotThrow(() -> scheduler.schedule(null, cluster));
+        verify(cluster, never()).assign(any(WorkerSlot.class), anyString(), anyCollection());
     }
 
     // TC-SCH-02: topologia strutturalmente valida ma non registrata nel cluster
