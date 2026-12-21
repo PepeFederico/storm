@@ -77,6 +77,32 @@ public class HelperMethods {
         }
     }
 
+    public void stubSchedulingContext(
+            Cluster cluster,
+            TopologyDetails topo,
+            Map<String, List<WorkerSlot>> assignableSlotsBySupervisor,
+            List<WorkerSlot> availableSlots,
+            boolean needsScheduling
+    ) {
+        Map<String, SupervisorDetails> supervisors = new LinkedHashMap<>();
+        for (Map.Entry<String, List<WorkerSlot>> entry : assignableSlotsBySupervisor.entrySet()) {
+            String supId = entry.getKey();
+            SupervisorDetails sup = mock(SupervisorDetails.class);
+            when(sup.getId()).thenReturn(supId);
+            supervisors.put(supId, sup);
+            when(cluster.getAssignableSlots(sup)).thenReturn(entry.getValue());
+        }
+
+        when(cluster.getSupervisors()).thenReturn(supervisors);
+
+        if (availableSlots != null) {
+            when(cluster.getAvailableSlots()).thenReturn(availableSlots);
+        }
+        if (needsScheduling) {
+            when(cluster.needsSchedulingTopologies()).thenReturn(List.of(topo));
+        }
+    }
+
     public void stubAssignment(Cluster cluster, String topoId, Map<ExecutorDetails, WorkerSlot> executorToSlot) {
         if (executorToSlot == null) {
             when(cluster.getAssignmentById(topoId)).thenReturn(null);

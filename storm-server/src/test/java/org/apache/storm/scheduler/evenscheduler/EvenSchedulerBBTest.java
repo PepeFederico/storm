@@ -19,16 +19,17 @@ public class EvenSchedulerBBTest {
     private EvenScheduler scheduler;
     private Cluster cluster;
     private HelperMethods helperMethods;
+    private Topologies topologies;
 
     @BeforeEach
     void setUp() {
         scheduler = new EvenScheduler();
         helperMethods = new HelperMethods();
         cluster = mock(Cluster.class);
+        topologies = mock(Topologies.class);
         // Precondizione: Cluster non null e attivo
         when(cluster.getSupervisors()).thenReturn(Collections.emptyMap());
     }
-
     /*
      *
      * TESTING METODO public void schedule(Topologies topologies, Cluster cluster)
@@ -39,7 +40,6 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-SCH-01: topologies null")
     void testScheduleWithNullTopologies() {
-        Topologies topologies = mock(Topologies.class);
         TopologyDetails topology = helperMethods.createTopologyWithDag("topo-1", 1, 1, true, true);
 
         helperMethods.stubRegisteredTopology(topologies, "topo-1", topology);
@@ -53,21 +53,20 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-SCH-02: topologia valida ma non registrata")
     void testScheduleWithUnregisteredTopology() {
-        Topologies topologies = mock(Topologies.class);
-        TopologyDetails unregisteredTopo = helperMethods.createTopologyWithDag("topo-1", 1, 1, true, true);
+        String topoId = "topo-unregistered";
+        TopologyDetails unregisteredTopo = helperMethods.createTopologyWithDag(topoId, 1, 1, true, true);
 
         when(topologies.getTopologies()).thenReturn(List.of(unregisteredTopo));
-        when(topologies.getById("topo-unregistered")).thenReturn(null);
+        helperMethods.stubUnregisteredTopology(topologies, topoId);
 
         assertDoesNotThrow(() -> scheduler.schedule(topologies, cluster));
-        verify(cluster, never()).assign(any(WorkerSlot.class), eq("topo-unregistered"), anyCollection());
+        verify(cluster, never()).assign(any(WorkerSlot.class), eq(topoId), anyCollection());
     }
 
     // TC-DAG-01: Topologia registrata con solo Spout (nessun Bolt)
     @Test
     @DisplayName("TC-DAG-01: Topologia registrata con solo Spout")
     void testScheduleRegisteredTopologyWithOnlySpout() {
-        Topologies topologies = mock(Topologies.class);
         String topoId = "topo-only-spout";
         TopologyDetails topo = helperMethods.createTopologyWithDag(topoId, 1, 1, true, false);
         List<WorkerSlot> availableSlots = helperMethods.createSlots("sup-1", List.of(6700));
@@ -83,7 +82,6 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-DAG-02: Topologia registrata con solo Bolt")
     void testScheduleRegisteredTopologyWithOnlyBolt() {
-        Topologies topologies = mock(Topologies.class);
         String topoId = "topo-only-bolt";
         TopologyDetails topo = helperMethods.createTopologyWithDag(topoId, 1, 1, false, true);
         List<WorkerSlot> availableSlots = helperMethods.createSlots("sup-1", List.of(6700));
@@ -106,7 +104,6 @@ public class EvenSchedulerBBTest {
     })
     @DisplayName("TC-SCH-03: 0 WorkerSlot disponibili -> nessuna assegnazione completata")
     void testScheduleWithZeroAvailableSlotsParameterized(int numWorkers, int numExecutors) {
-        Topologies topologies = mock(Topologies.class);
         TopologyDetails topo = helperMethods.createTopologyWithDag("topo-1", numWorkers, numExecutors, true, true);
 
         helperMethods.stubRegisteredTopology(topologies, "topo-1", topo);
@@ -125,7 +122,6 @@ public class EvenSchedulerBBTest {
     })
     @DisplayName("TC-SCH-04: 4 WorkerSlot disponibili su sup-1")
     void testScheduleWithAvailableSlotsParameterized(int numWorkers, int numExecutors, int maxExpectedAssign) {
-        Topologies topologies = mock(Topologies.class);
         TopologyDetails topo = helperMethods.createTopologyWithDag("topo-1", numWorkers, numExecutors, true, true);
         List<WorkerSlot> availableSlots = helperMethods.createSlots("sup-1", List.of(6700, 6701, 6702, 6703));
 
@@ -141,7 +137,6 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-SCH-05: 1 slot disponibile per 2 worker richiesti con 4 executor")
     void testScheduleWithFewerSlotsThanWorkers() {
-        Topologies topologies = mock(Topologies.class);
         TopologyDetails topo = helperMethods.createTopologyWithDag("topo-1", 2, 4, true, true);
         List<WorkerSlot> availableSlots = helperMethods.createSlots("sup-1", List.of(6700));
 
@@ -165,7 +160,8 @@ public class EvenSchedulerBBTest {
     void testSortSlotsWithNullInput(List<WorkerSlot> availableSlots) {
         List<WorkerSlot> result = EvenScheduler.sortSlots(availableSlots);
 
-        assertTrue(result == null || result.isEmpty());
+//        assertTrue(result == null || result.isEmpty());
+        assertNull(result);
     }
 
     // --- TC-SORT-02: 1 nodo con 1 slot ---
@@ -204,7 +200,7 @@ public class EvenSchedulerBBTest {
         List<WorkerSlot> result = EvenScheduler.sortSlots(List.of(sup2Slot1, sup1Port6701, sup1Port6700));
 
         assertEquals(3, result.size());
-        // I primi 2 elementi devono appartenere a sup-1 (2 slot disponibili > 1 slot di sup-2), ordinati per porta
+        // I primi 2 elementi devono appartenere a sup-1 (2 slot disponibili > 1 slot di sup-2)
         assertEquals(List.of(sup1Port6700, sup2Slot1, sup1Port6701), result);
     }
 
@@ -229,7 +225,6 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-ASG-02: topologia valida ma non registrata -> mappa vuota")
     void testGetAssignedWorkerSlotsExecutorsUnregisteredTopology() {
-        Topologies topologies = mock(Topologies.class);
         String topoId = "topo-unregistered";
 
         helperMethods.stubUnregisteredTopology(topologies, topoId);
@@ -245,7 +240,6 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-ASG-03: topologia registrata senza assegnazioni -> 0 worker")
     void testGetAssignedWorkerSlotsExecutorsWithNoAssignments() {
-        Topologies topologies = mock(Topologies.class);
         String topoId = "topo-no-assignments";
         TopologyDetails topo = helperMethods.createTopologyWithDag(topoId, 1, 1, true, true);
 
@@ -262,7 +256,6 @@ public class EvenSchedulerBBTest {
     @Test
     @DisplayName("TC-ASG-04: DAG valido con 1 assegnazione -> 1 worker e 1 executor")
     void testGetAssignedWorkerSlotsExecutorsWithValidDagAndSingleAssignment() {
-        Topologies topologies = mock(Topologies.class);
         String topoId = "topo-valid-dag";
         TopologyDetails topo = helperMethods.createTopologyWithDag(topoId, 1, 1, true, true);
 
