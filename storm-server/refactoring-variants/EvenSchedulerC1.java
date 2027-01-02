@@ -158,7 +158,7 @@ public class EvenScheduler implements IScheduler {
 
     @Override
     public void schedule(Topologies topologies, Cluster cluster) {
-        scheduleTopologiesEvenly(cluster);
+        scheduleTopologiesEvenly(topologies, cluster);
     }
 
     @Override
